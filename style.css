@@ -129,6 +129,7 @@ img { max-width: 100%; height: auto; }
 .pub-section + .pub-section { margin-top: 44px; }
 
 .pub { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.pub.no-thumb { grid-template-columns: minmax(0, 1fr); }
 .pub-thumb { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border: 1px solid var(--line); border-radius: 3px; background: var(--thumb-bg); }
 .pub-title { font: 400 18px/1.4 var(--serif); }
 .pub-venue { margin-top: 6px; font-size: 12px; font-style: italic; color: var(--muted); }
