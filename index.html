@@ -23,17 +23,7 @@
 
     <aside class="side" aria-label="Profile">
       <div class="side-inner">
-        <div class="portrait">
-          <img src="assets/profile_pic.jpg" alt="Md Farhan Ishraq, smiling, in glasses and a dark suit" width="480" height="720">
-          <span class="found" hidden></span>
-          <!-- A small nod to the zero-shot VQA paper. Boxes are placed by hand, no model runs here. -->
-          <div class="ask" hidden>
-            <p><span role="status">Ask the photo</span> <a href="https://arxiv.org/abs/2611.38665">The paper</a></p>
-            <button type="button" aria-pressed="false" data-box="30 29 42 11" data-answer="Glasses, found">Glasses?</button>
-            <button type="button" aria-pressed="false" data-box="40 43 22 9" data-answer="Smile, found">Smile?</button>
-            <button type="button" aria-pressed="false" data-box="26 2 50 16" data-answer="No hat here" data-absent>Hat?</button>
-          </div>
-        </div>
+        <img class="portrait" src="assets/profile_pic.jpg" alt="Md Farhan Ishraq, smiling, in glasses and a dark suit" width="480" height="720">
         <h1>Md Farhan Ishraq</h1>
         <p class="tagline">Undergraduate student<br>Islamic University of Technology</p>
         <nav class="profile-links" aria-label="Profiles">
@@ -143,27 +133,5 @@
       </footer>
     </main>
   </div>
-
-  <script>
-    (() => {
-      const ask = document.querySelector('.ask');
-      const found = document.querySelector('.found');
-      const status = ask.querySelector('[role="status"]');
-      const buttons = [...ask.querySelectorAll('button')];
-      ask.hidden = false;
-      ask.addEventListener('click', (event) => {
-        const button = event.target.closest('button');
-        if (!button) return;
-        const show = button.getAttribute('aria-pressed') !== 'true';
-        buttons.forEach((b) => b.setAttribute('aria-pressed', String(show && b === button)));
-        found.hidden = !show;
-        status.textContent = show ? button.dataset.answer : 'Ask the photo';
-        if (!show) return;
-        const [left, top, width, height] = button.dataset.box.split(' ').map((n) => n + '%');
-        Object.assign(found.style, { left, top, width, height });
-        found.classList.toggle('absent', 'absent' in button.dataset);
-      });
-    })();
-  </script>
 </body>
 </html>
