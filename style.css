@@ -147,6 +147,12 @@ main .home-rest { padding-top: 40px; }
 .more h3 { font-size: 17px; font-weight: 500; }
 .more p { margin: 6px 0 12px; font-size: 13px; color: var(--muted); }
 
+/* Visitor map (third-party widget, sized by its container) */
+.visitors { margin-top: 40px; padding-top: 25px; border-top: 1px solid var(--line); }
+.visitors h2 { font-size: 18px; font-weight: 500; }
+.visitor-map { max-width: 640px; margin: 20px auto 0; }
+.visitors p { max-width: 640px; margin: 10px auto 0; font-size: 12px; color: var(--muted); }
+
 /* ---------- Inner pages ---------- */
 .page-heading { padding: 56px 0 40px; }
 .page-heading h1 { font: 400 clamp(40px, 6vw, 54px)/1.15 var(--serif); letter-spacing: -.04em; }
