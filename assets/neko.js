@@ -2,21 +2,21 @@
 // Everything it can say is in the three lists below. A line is [text], then any number of link label, link pairs.
 
 const FACTS = [
-  ['Did you know? Ishraq also likes to play the guitar. His page is called “Ishraq can’t play”, but come and judge for yourself.',
-    'Watch on YouTube', 'https://www.youtube.com/@Ishraqcantplay', 'See his Facebook page', 'https://www.facebook.com/ishraqcantplay'],
-  ['Ishraq has been chess champion of his university three years in a row. Do not bet your snacks against him.', 'See the honors', 'extracurricular.html'],
-  ['Ishraq has searched telescope data for asteroids, and earned a commendation for it in 2023.', 'See the honors', 'extracurricular.html'],
-  ['His Kaggle team is called IUT BakeNekos. A bakeneko is a cat spirit from Japanese folklore, so of course I approve.'],
-  ['He teaches too! Ishraq was a section leader for Stanford’s Code in Place, on probability for AI.', 'See the details', 'extracurricular.html'],
-  ['Ishraq is a Kaggle Competitions Expert, with two bronze medals from 2026.', 'Visit his Kaggle', 'https://www.kaggle.com/farhanishraqq'],
+  ['Did you know? Ishraq also likes to play the guitar. Ishraq’s page is called “Ishraq can’t play”, but come and judge for yourself.',
+    'Watch on YouTube', 'https://www.youtube.com/@Ishraqcantplay', 'See Ishraq’s Facebook page', 'https://www.facebook.com/ishraqcantplay'],
+  ['Ishraq has been chess champion of IUT three years in a row. Do not bet your snacks against him.'],
+  ['Ishraq’s Kaggle team is called IUT BakeNekos. A bakeneko is a cat spirit from Japanese folklore, so of course I approve.'],
+  ['Ishraq’s hackathon team is called CutiePookieUrza. It is named after someone very special to Ishraq. I know who, but a good cat keeps secrets.'],
+  ['Ishraq has a very soft corner for cats. All cats. But let us be honest, he likes me the most.'],
+  ['Ishraq trains AI models. I trained Ishraq. Guess which one of us got better results.'],
+  ['I beat Ishraq at chess once. I pushed Ishraq’s king off the table.'],
+  ['Why do I keep staring at your cursor? They told me it was a mouse.'],
 ];
 
 const IDEAS = [
-  ['New here? Start with “Easy to Solve, Hard to Break?”. It won three awards at the AIMO Interpretability Challenge.', 'Take me there', 'index.html#easy-to-solve'],
   ['Want to see a hackathon winner? Probaho helps a water utility find leaks, and it won NeuraHack 2026.', 'See the projects', 'projects.html'],
   ['MediBridge has a live demo, and its mascot is a bird in a doctor’s coat. I am trying not to be jealous.', 'Open the demo', 'https://medibridge-tan-three.vercel.app'],
   ['Do you work on agents or vision-language models? Ishraq is looking for research collaborators.', 'Say hello', 'mailto:farhanishraq777@gmail.com'],
-  ['VisCurate checks what visual skills really do, not what they are called. It was accepted to WACV 2027.', 'Visit the project', 'https://farhanishraq17.github.io/Viscurate-Website/'],
   ['In a hurry? The CV has everything on it.', 'Open the CV', 'assets/CV/main.pdf'],
 ];
 
