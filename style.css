@@ -212,6 +212,39 @@ a.exp-title:hover { color: var(--accent); }
 .exp-side-link { float: right; margin-left: 24px; white-space: nowrap; }
 .exp-side-link a + a { margin-left: 12px; }
 
+/* ---------- Neko, the corner cat (assets/neko.js) ---------- */
+.has-neko { padding-bottom: 180px; }
+.neko { position: fixed; z-index: 50; right: 16px; bottom: 8px; opacity: 0; transition: opacity .4s; }
+.neko.is-ready { opacity: 1; }
+.neko-cat {
+  display: block; width: 160px; height: 190px; margin-left: auto; padding: 0;
+  border: 0; background: none; font-size: 64px; cursor: pointer;
+}
+.neko-cat canvas { display: block; width: 100%; height: 100%; }
+.neko-bubble {
+  position: absolute; right: 8px; bottom: calc(100% + 4px); width: min(290px, 100vw - 40px);
+  padding: 14px 16px; border: 1px solid #ecd08a; border-radius: 12px; background: #fffdf8;
+  box-shadow: 0 6px 24px rgb(58 32 24 / .14); font-size: 14px; line-height: 1.55;
+}
+.neko-bubble::after {
+  content: ""; position: absolute; right: 76px; bottom: -7px; width: 12px; height: 12px;
+  border: solid #ecd08a; border-width: 0 1px 1px 0; background: inherit; transform: rotate(45deg);
+}
+.neko-bubble p { padding-right: 20px; }
+.neko-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-weight: 500; }
+.neko button { font-family: inherit; }
+.neko-close {
+  position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; padding: 0;
+  border: 0; background: none; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer;
+}
+.neko-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.neko-actions button {
+  padding: 4px 10px; border: 1px solid #ecd08a; border-radius: 6px; background: #fdf7e4;
+  color: #7a5208; font-size: 12px; cursor: pointer;
+}
+.neko-actions button:hover { border-color: #b98a1f; }
+@media print { .neko { display: none; } }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 820px) {
   .pub-layout { display: block; }
@@ -236,6 +269,9 @@ a.exp-title:hover { color: var(--accent); }
 }
 
 @media (max-width: 560px) {
+  .neko { right: 6px; bottom: 4px; }
+  .neko-cat { width: 114px; height: 136px; }
+  .neko-bubble::after { right: 48px; }
   .home-section .section-head { flex-direction: column; gap: 8px; }
   .news li { gap: 34px; }
   .news li::before { left: 78px; }
@@ -255,6 +291,7 @@ a.exp-title:hover { color: var(--accent); }
 }
 
 @media (pointer: coarse) {
+  .neko-actions button { min-height: 40px; }
   .nav a, .resources a, .profile-links a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
