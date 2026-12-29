@@ -29,6 +29,10 @@ const HOVER = [
   ['a[href*="kaggle.com"]', 'Kaggle! That is where the medals come from.'],
   ['a[href*="scholar.google"], a[href*="arxiv.org"]', 'Papers! Great for reading, even better for sitting on.'],
   ['a[href*="github.com"]', 'Code lives here. I may have walked on the keyboard once.'],
+  ['a[href*="linkedin.com"]', 'LinkedIn! Humans dress up for it. I already have a scarf.'],
+  ['a[href*="devpost.com"]', 'Hackathon projects live here. Not one of them is a laser pointer. Yet.'],
+  ['a[href*="orcid.org"]', 'This number proves which Ishraq wrote the paper. I just use a paw print.'],
+  ['a[href*="researchgate.net"]', 'More papers! I asked for bigger ones. For napping.'],
   ['a[href^="mailto:"]', 'Go on, write to him. He is friendly.'],
 ];
 
@@ -51,6 +55,7 @@ root.innerHTML = `
       <button type="button" data-do="nap">Nap time</button>
     </div>
   </div>
+  <span class="neko-purr" aria-hidden="true">purrr ♥</span>
   <button type="button" class="neko-cat"></button>`;
 const bubble = root.querySelector('.neko-bubble');
 const text = bubble.querySelector('p');
@@ -58,7 +63,8 @@ const links = bubble.querySelector('.neko-links');
 const cat = root.querySelector('.neko-cat');
 
 let asleep = store(localStorage, 'neko-nap') === '1';
-let talkUntil = 0, happyUntil = 0, lastSpoke = 0, hideTimer;
+const STAY = 5000; // how long a reply stays up, in ms
+let talkUntil = 0, happyUntil = 0, purrUntil = 0, lastSpoke = 0, hideTimer, inBubble = false;
 
 // Deal each list in random order, and reshuffle only when it runs out.
 const deck = (lines) => {
@@ -66,9 +72,9 @@ const deck = (lines) => {
   return () => (left.length ? left : (left = [...lines].sort(() => Math.random() - 0.5))).pop();
 };
 const nextFact = deck(FACTS), nextIdea = deck(IDEAS);
+const chat = () => (Math.random() < 0.5 ? nextFact() : nextIdea());
 
-function say([line, ...pairs], stay) {
-  clearTimeout(hideTimer);
+function say([line, ...pairs]) {
   text.textContent = line;
   links.replaceChildren();
   for (let i = 0; i < pairs.length; i += 2) {
@@ -80,9 +86,14 @@ function say([line, ...pairs], stay) {
   bubble.hidden = false;
   lastSpoke = Date.now();
   talkUntil = performance.now() + Math.min(line.length * 35, 2600);
-  if (!stay) hideTimer = setTimeout(hush, Math.max(6000, line.length * 80));
+  hideSoon();
 }
-function hush() { clearTimeout(hideTimer); bubble.hidden = true; talkUntil = 0; }
+function hush() { clearTimeout(hideTimer); bubble.hidden = true; inBubble = false; talkUntil = 0; }
+// Never close it under someone who is about to use its buttons, with the mouse or the keyboard.
+function hideSoon() {
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => (inBubble || bubble.querySelector(':focus-visible') ? hideSoon() : hush()), STAY);
+}
 function nap(on) {
   asleep = on;
   store(localStorage, 'neko-nap', on ? '1' : '0');
@@ -92,35 +103,47 @@ function nap(on) {
 
 cat.addEventListener('click', () => {
   happyUntil = performance.now() + 1200;
-  if (asleep) { nap(false); say(['Mrrp? I am awake! What did I miss?'], true); }
-  else if (bubble.hidden) say(Math.random() < 0.5 ? nextFact() : nextIdea(), true);
-  else hush();
+  clearTimeout(hoverTimer);
+  if (asleep) { nap(false); say(['Mrrp? I am awake! What did I miss?']); }
+  else say(chat());
 });
 bubble.addEventListener('click', (e) => {
   const what = e.target.dataset.do;
-  if (what === 'fact') say(nextFact(), true);
-  if (what === 'idea') say(nextIdea(), true);
+  if (what === 'fact') say(nextFact());
+  if (what === 'idea') say(nextIdea());
   if (what === 'nap') { hush(); nap(true); cat.focus(); }
   if (e.target.closest('.neko-close')) { hush(); cat.focus(); }
 });
 root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bubble.hidden) { hush(); cat.focus(); } });
-bubble.addEventListener('pointerenter', () => clearTimeout(hideTimer));
+bubble.addEventListener('pointerenter', () => { inBubble = true; });
+bubble.addEventListener('pointerleave', () => { inBubble = false; hideSoon(); });
 
+// Reply every time the mouse rests on something from HOVER, or on the cat itself.
+const CAT = [];
 let hoverTimer, hovered;
-const saidOnHover = new Set();
 document.addEventListener('pointerover', (e) => {
-  if (e.pointerType === 'touch' || root.contains(e.target)) return;
-  const rule = HOVER.find(([selector]) => e.target.closest?.(selector));
+  if (e.pointerType === 'touch') return;
+  const rule = cat.contains(e.target) ? CAT : root.contains(e.target) ? undefined : HOVER.find(([selector]) => e.target.closest?.(selector));
   if (rule === hovered) return;
   hovered = rule;
   clearTimeout(hoverTimer);
-  if (!rule || saidOnHover.has(rule)) return;
-  hoverTimer = setTimeout(() => {
-    if (asleep || !bubble.hidden || Date.now() - lastSpoke < 4000) return;
-    saidOnHover.add(rule);
-    say([rule[1]]);
-  }, 700);
+  if (!rule || asleep || (rule === CAT && !bubble.hidden)) return;
+  // The short wait skips things the mouse is only passing over.
+  hoverTimer = setTimeout(() => say(rule === CAT ? chat() : [rule[1]]), 120);
 });
+document.documentElement.addEventListener('pointerleave', () => { hovered = undefined; clearTimeout(hoverTimer); });
+
+// Purr every 10 to 15 seconds: happy eyes, a little shiver and a floating "purrr".
+const purrTag = root.querySelector('.neko-purr');
+function purrLater() {
+  setTimeout(() => {
+    if (!asleep && !document.hidden) {
+      purrUntil = performance.now() + 2200;
+      if (bubble.hidden) purrTag.animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0', offset: 0.2 }, { opacity: 1, offset: 0.75 }, { opacity: 0, translate: '0 -10px' }], 2200);
+    }
+    purrLater();
+  }, 10000 + Math.random() * 5000);
+}
 
 // Greet once per visit, then offer at most two unprompted facts per page.
 let unprompted = 0;
@@ -137,7 +160,7 @@ async function buildCat() {
   const T = await import('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js');
 
   const FUR = '#ffa64c', STRIPE = '#e27f2b', CREAM = '#fff3e2', HOODIE = '#f6e2cb', JACKET = '#4f4344',
-    ORANGE = '#ff8f2e', DARK = '#3d3234', PINK = '#ffb9a8', INK = '#4a2a1c';
+    RED = '#d92b3a', CRIMSON = '#a5122d', TEAL = '#2b8c86', PINK = '#ffb9a8', INK = '#4a2a1c';
 
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
   // The canvas is tiny, so always draw at 2x or more: fine fur needs the extra pixels.
@@ -247,6 +270,9 @@ async function buildCat() {
     for (const [dx, dy] of [[-0.36, 0.14], [-0.14, 0.36], [0.14, 0.36], [0.36, 0.14]]) { oval(c, x + dx * s, y + dy * s, 0.11 * s, 0.15 * s); c.fill(); }
   }
 
+  // A fluffy crimson mat. It is not part of the body, so it stays still while the cat breathes.
+  furry(scene, ball(1.62, 0.05, 1.05), soft(CRIMSON), [-0.02, -0.06, 0.2], [0, 0, 0], 0.09, { layers: 16, droop: 0 });
+
   const body = new T.Group();
   body.position.x = -0.18; // leaves room for the tail to swing
   scene.add(body);
@@ -285,21 +311,22 @@ async function buildCat() {
   front.c.beginPath(); front.c.moveTo(-0.46, 1); front.c.quadraticCurveTo(-0.2, 0, -0.3, -1); front.c.lineTo(0.3, -1); front.c.quadraticCurveTo(0.2, 0, 0.46, 1); front.c.fill();
   part(body, torso, toon(JACKET, front.map), [0, 0.86, 0]);
   part(body, ball(1.28, 0.56, 0.6), toon(HOODIE), [0, 1.46, -0.42]);
-  part(body, new T.TorusGeometry(0.62, 0.2, 16, 40).rotateX(Math.PI / 2), toon(HOODIE), [0, 1.36, 0.06], [0.2, 0, 0]);
-  for (const s of [-1, 1]) {
-    part(body, new T.CapsuleGeometry(0.035, 0.36, 4, 10), toon(ORANGE), [s * 0.2, 0.8, 0.7], [0.02, 0, s * 0.05], 0.014);
-  }
-  // Chest fluff spilling out of the collar
-  furry(body, ball(0.36, 0.26, 0.24), soft(CREAM), [0, 1.24, 0.56], [0.2, 0, 0], 0.2, { droop: 0.7 });
+  // Winter scarf: a thick loop, and one striped end hanging down the chest
+  part(body, new T.TorusGeometry(0.64, 0.2, 16, 40).rotateX(Math.PI / 2), toon(RED), [0, 1.34, 0.08], [0.2, 0, 0]);
+  const scarfEnd = new T.CapsuleGeometry(0.17, 0.5, 8, 24).scale(1, 1, 0.5);
+  const knit = painted(scarfEnd, 0.4, 0.9, 128);
+  knit.c.fillStyle = RED; knit.c.fillRect(-1, -1, 2, 2);
+  knit.c.fillStyle = CREAM; for (const y of [-0.2, -0.32]) knit.c.fillRect(-1, y, 2, 0.06);
+  part(body, scarfEnd, toon(RED, knit.map), [0.2, 0.92, 0.8], [-0.12, 0, 0.12]);
 
-  // Front legs: sleeve, orange band, forearm, paw
+  // Front legs: sleeve, red band, forearm, paw
   for (const s of [-1, 1]) {
     const arm = new T.Group();
     arm.position.set(s * 0.64, 1.2, 0.2);
     arm.rotation.set(-0.42, 0, s * -0.22);
     body.add(arm);
     part(arm, new T.CapsuleGeometry(0.28, 0.5, 8, 24), toon(JACKET), [0, -0.36, 0]);
-    part(arm, new T.CylinderGeometry(0.29, 0.29, 0.13, 28, 1, true), toon(ORANGE), [0, -0.44, 0], [0, 0, 0], 0);
+    part(arm, new T.CylinderGeometry(0.29, 0.29, 0.13, 28, 1, true), toon(RED), [0, -0.44, 0], [0, 0, 0], 0);
     furry(arm, new T.CapsuleGeometry(0.17, 0.24, 8, 24), soft(FUR), [0, -0.8, 0], [0, 0, 0], 0.07, { layers: 14 });
     furry(body, ball(0.25, 0.18, 0.29), soft(CREAM), [s * 0.4, 0.17, 0.82], [0, 0, 0], 0.055, { layers: 14 });
     for (const dx of [-0.075, 0.075]) {
@@ -308,19 +335,19 @@ async function buildCat() {
   }
 
   // Headphones resting on the neck
-  part(body, new T.TorusGeometry(0.76, 0.07, 12, 40, Math.PI).rotateX(-Math.PI / 2), toon(DARK), [0, 1.36, 0.12]);
+  part(body, new T.TorusGeometry(0.76, 0.07, 12, 40, Math.PI).rotateX(-Math.PI / 2), toon(TEAL), [0, 1.36, 0.12]);
   for (const s of [-1, 1]) {
     const cup = new T.Group();
     cup.position.set(s * 0.76, 1.2, 0.62);
     cup.rotation.set(0.05, s * 0.6, 0);
     body.add(cup);
-    part(cup, ball(0.29, 0.29, 0.18), toon(DARK));
-    part(cup, new T.TorusGeometry(0.215, 0.042, 12, 40), toon(ORANGE), [0, 0, 0.12], [0, 0, 0], 0);
+    part(cup, ball(0.29, 0.29, 0.18), toon(TEAL));
+    part(cup, new T.TorusGeometry(0.215, 0.042, 12, 40), toon(CREAM), [0, 0, 0.12], [0, 0, 0], 0);
     const badge = new T.CircleGeometry(0.2, 32);
     const emblem = painted(badge, 0.42, 0.42, 128);
-    emblem.c.fillStyle = DARK; emblem.c.fillRect(-1, -1, 2, 2);
-    emblem.c.fillStyle = ORANGE; paw(emblem.c, 0, -0.01, 0.3);
-    part(cup, badge, toon(DARK, emblem.map), [0, 0, 0.182], [0, 0, 0], 0);
+    emblem.c.fillStyle = TEAL; emblem.c.fillRect(-1, -1, 2, 2);
+    emblem.c.fillStyle = CREAM; paw(emblem.c, 0, -0.01, 0.3);
+    part(cup, badge, toon(TEAL, emblem.map), [0, 0, 0.182], [0, 0, 0], 0);
   }
 
   // Head: a wide, chubby-cheeked sphere with the face painted on. Kitten proportions are what make it
@@ -457,11 +484,12 @@ async function buildCat() {
     const tx = asleep ? 0 : goal.x, ty = asleep ? -0.5 : goal.y;
     now.x += (tx - now.x) * ease;
     now.y += (ty - now.y) * ease;
-    const mood = asleep ? 'asleep' : t < happyUntil ? 'happy' : 'awake';
+    const mood = asleep ? 'asleep' : t < Math.max(happyUntil, purrUntil) ? 'happy' : 'awake';
     let open = 1, mouth = 0;
     if (!reduced) {
       neck.rotation.set(-now.y * 0.3, now.x * 0.6, asleep ? 0.12 : -now.x * 0.06);
       const breath = Math.sin(t / (asleep ? 900 : 620));
+      body.position.x = -0.18 + (t < purrUntil ? Math.sin(t * 0.09) * 0.014 : 0);
       body.scale.set(1 - breath * 0.004, 1 + breath * 0.008, 1);
       tail.rotation.set(0, Math.sin(t / 900) * (asleep ? 0.03 : 0.16), Math.sin(t / 700) * (asleep ? 0.01 : 0.05));
       ears.forEach((ear, i) => { ear.rotation.x = Math.max(0, Math.sin(t / 1700 + i * 2.1) - 0.93) * 3; });
@@ -505,5 +533,6 @@ async function start() {
     setTimeout(() => { if (bubble.hidden && !asleep) say(['Hi, I am Neko! I keep an eye on this site for Ishraq. Click me for a fact or two.']); }, 1500);
   }
   setInterval(speakUp, 45000);
+  if (!reduced) purrLater();
 }
 if (document.readyState === 'complete') start(); else addEventListener('load', start);
